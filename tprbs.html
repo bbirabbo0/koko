@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>진공탐프 · 세균 탐구 인터랙티브 페이지</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #020817;
+      --card: #0b1020;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56,189,248,0.14);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --radius-xl: 22px;
+      --radius-md: 14px;
+      --shadow: 0 18px 40px rgba(15,23,42,0.9);
+      --border-soft: 1px solid rgba(148,163,253,0.16);
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI", sans-serif;
+      --transition: 0.2s ease-out;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at top, #111827, #020817 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 26px 16px 40px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top, rgba(56,189,248,0.04), transparent 70%)
+      ,var(--card);
+      border-radius: var(--radius-xl);
+      border: var(--border-soft);
+      box-shadow: var(--shadow);
+      padding: 20px 18px 18px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,253,0.5);
+      background: rgba(4,7,20,0.98);
+      color: var(--accent);
+      font-size: 10px;
+      margin-bottom: 8px;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      margin: 4px;
+      border-radius: 13px;
+      border: none;
+      font-size: 11px;
+      cursor: pointer;
+      background: rgba(15,23,42,0.98);
+      color: var(--text);
+      border: 1px solid rgba(75,85,99,0.9);
+      transition: var(--transition);
+    }
+
+    .btn.primary {
+      background: linear-gradient(to right, #38bdf8, #6366f1);
+      color: #020817;
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: 0 12px 22px rgba(15,23,42,0.9);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(15,23,42,0.9);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.primary:hover {
+      transform: translateY(-1px);
+      color: #020817;
+      box-shadow: 0 16px 30px rgba(15,23,42,1);
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .list-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+
+    .list-btn {
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(75,85,99,0.9);
+      background: rgba(4,7,20,0.98);
+      color: var(--muted);
+      font-size: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .list-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 8px 16px rgba(15,23,42,0.9);
+      transform: translateY(-1px);
+    }
+
+    .list-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .content-box {
+      margin-top: 4px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(3,7,18,0.98);
+      border: 1px solid rgba(75,85,99,0.9);
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.7;
+      min-height: 70px;
+    }
+
+    .content-box strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .qa-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .qa-list-title {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .ai-box {
+      margin-top: 8px;
+      padding: 8px 9px;
+      border-radius: 13px;
+      background: rgba(2,6,23,1);
+      border: 1px solid rgba(56,189,248,0.22);
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .ai-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .ai-inputs select {
+      padding: 4px 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(75,85,99,0.95);
+      background: #020817;
+      color: var(--text);
+      font-size: 9px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .ai-inputs select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.18);
+    }
+
+    .ai-btn {
+      padding: 4px 8px;
+      border-radius: 9px;
+      border: none;
+      background: var(--accent);
+      color: #020817;
+      font-size: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .ai-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(15,23,42,0.98);
+    }
+
+    .ai-result {
+      margin-top: 4px;
+      font-size: 9px;
+      color: var(--accent);
+    }
+
+    @media (max-width: 720px) {
+      .qa-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-row {
+        justify-content: flex-start;
+      }
+    }
+
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="badge">🧫 진공탐프 · 세균 탐구 & 인터랙티브 리포트</div>
+    <h1>학교 세균 배양 실험 결과 & 확장 탐구</h1>
+    <p class="subtitle">
+      실제로 채취·배양한 세균 결과를 바탕으로, 장소별 위생 상태를 해석하고,
+      추가 탐구 질문과 간단한 규칙 기반 AI 평가를 통해 생명과학적 사고를 확장하는 페이지입니다.
+    </p>
+
+    <!-- HOME / START -->
+    <section id="screen-home" class="screen active center">
+      <p class="subtitle">
+        아래 버튼을 눌러 실험 내용을 단계적으로 확인하거나,<br>
+        결과를 바탕으로 한 더 깊은 탐구 질문을 살펴볼 수 있습니다.
+      </p>
+      <button class="btn primary" id="startBtn">시작하기</button>
+    </section>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen center">
+      <p class="subtitle">
+        확인하고 싶은 항목을 선택하세요.
+      </p>
+      <button class="btn" id="goExperiment">실험 내용 확인</button>
+      <button class="btn" id="goExplore">더 탐구하기</button>
+      <div class="nav-row">
+        <button class="btn" data-home>홈으로</button>
+      </div>
+    </section>
+
+    <!-- EXPERIMENT DETAILS -->
+    <section id="screen-experiment" class="screen">
+      <p class="subtitle">
+        각 장소 버튼을 누르면, 배양 결과와 그에 대한 해석이 나타납니다.
+        (예시는 실제 실험 결과를 바탕으로 정리한 설명입니다.)
+      </p>
+      <div class="list-buttons" id="locationButtons"></div>
+      <div class="content-box" id="locationDetail">
+        장소를 선택하면 세균 배양 결과와 해석이 이곳에 표시됩니다.
+      </div>
+      <div class="nav-row">
+        <button class="btn" data-back-to="screen-menu">이전으로</button>
+        <button class="btn" data-home>홈으로</button>
+      </div>
+    </section>
+
+    <!-- EXPLORE MORE (Q&A + SIMPLE AI) -->
+    <section id="screen-explore" class="screen">
+      <div class="qa-grid">
+        <div>
+          <div class="qa-list-title">질문을 선택하면 오른쪽에 해설이 표시됩니다.</div>
+          <div class="list-buttons" id="questionButtons"></div>
+        </div>
+        <div>
+          <div class="content-box" id="questionDetail">
+            궁금한 질문을 선택하면, 실험과 연결된 탐구형 해설이 이곳에 나타납니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-box">
+        <strong>간단 위험도 예측 (Rule-based AI 컨셉)</strong><br>
+        실험에서 얻은 패턴을 바탕으로, 장소 특성을 입력하면 세균 오염 가능성을 간단히 추정합니다.
+        <div class="ai-inputs">
+          <select id="aiPlace">
+            <option value="교실">교실</option>
+            <option value="화장실">화장실</option>
+            <option value="복도/출입문">복도/출입문</option>
+            <option value="공용기기">공용기기</option>
+          </select>
+          <select id="aiPeople">
+            <option value="low">이용 인원 적음</option>
+            <option value="mid" selected>이용 인원 보통</option>
+            <option value="high">이용 인원 많음</option>
+          </select>
+          <select id="aiTouch">
+            <option value="low">손이 거의 닿지 않음</option>
+            <option value="mid" selected>가끔 닿음</option>
+            <option value="high">자주 접촉</option>
+          </select>
+          <select id="aiClean">
+            <option value="high" selected>청소 자주 함</option>
+            <option value="mid">가끔 함</option>
+            <option value="low">거의 안 함</option>
+          </select>
+          <button class="ai-btn" id="aiCalcBtn">위험도 계산</button>
+        </div>
+        <div class="ai-result" id="aiResult"></div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn" data-back-to="screen-menu">이전으로</button>
+        <button class="btn" data-home>홈으로</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  // -------- 데이터 설정 --------
+
+  const locations = [
+    {
+      name: "여자 화장실 문손잡이",
+      text:
+        "배양 결과 많은 수의 콜로니가 관찰되었으며, 다양한 형태의 세균이 함께 자랐다. " +
+        "불특정 다수가 반복적으로 접촉하는 부위로, 화장실 사용 후 손 씻기 여부에 따라 오염도가 크게 달라질 수 있음을 보여준다. " +
+        "정기적인 소독과 올바른 손 위생이 필수적인 공간이다."
+    },
+    {
+      name: "교무실 문손잡이",
+      text:
+        "중등도 이상의 콜로니가 형성되었으며, 반복적인 출입으로 인해 세균 밀도가 높게 나타났다. " +
+        "교무실 문손잡이는 교사와 학생 모두가 사용하는 공용 접촉면으로, 손 위생 상태가 그대로 반영되는 지점임을 확인할 수 있었다."
+    },
+    {
+      name: "전자칠판 전원 버튼",
+      text:
+        "눈에 잘 띄지 않는 작은 버튼임에도 콜로니가 다수 관찰되었다. " +
+        "수업 시간마다 여러 사람이 반복적으로 누르는 부위로, 관리 사각지대가 되기 쉽다. " +
+        "겉보기와 달리 '깨끗해 보이는 물체'도 충분히 오염될 수 있다는 점을 보여주는 사례이다."
+    },
+    {
+      name: "교실 책상 상판",
+      text:
+        "콜로니가 비교적 고르게 관찰되었으나, 일부 자리에서는 밀집도가 더 높게 나타났다. " +
+        "학생 개인 물건, 손, 마스크, 음식물 등이 함께 접촉하는 공간으로, " +
+        "규칙적인 청소와 학생 개개인의 위생 습관이 세균 분포에 직접적인 영향을 미친다는 점을 시사한다."
+    },
+    {
+      name: "복도 난간",
+      text:
+        "예상보다 적지 않은 양의 세균이 검출되었다. " +
+        "잠깐 잡고 지나가는 부위이지만 이용 인원이 많아 누적 오염이 발생하기 쉬운 지점이다. " +
+        "공용 시설 전체를 대상으로 한 위생 관리의 필요성을 확인할 수 있었다."
+    }
+  ];
+
+  const questions = [
+    {
+      q: "1. 왜 사람 많은 곳일수록 세균이 더 많이 나왔을까?",
+      a:
+        "사람이 많이 모이는 공간일수록 손, 물건, 호흡 등 다양한 경로로 미생물이 지속적으로 유입된다. " +
+        "접촉 빈도가 높을수록 세균이 표면에 남아 증식할 기회가 증가하므로, 인구 밀도는 세균 분포의 중요한 변수로 작용한다."
+    },
+    {
+      q: "2. 페니실린 처리 배지에서 세균이 적게 자란 이유는?",
+      a:
+        "페니실린은 세균의 세포벽 합성을 방해해 증식을 억제하는 항생제이다. " +
+        "따라서 민감한 세균은 성장하지 못하고, 내성이나 다른 구조를 가진 일부만이 제한적으로 생존할 수 있다."
+    },
+    {
+      q: "3. 항생제를 써도 일부 세균이 남는 것은 위험한가?",
+      a:
+        "일부 세균이 살아남는다는 것은 잠재적 내성균의 존재 가능성을 의미한다. " +
+        "이들이 선택적으로 살아남아 증식하면 항생제에 잘 듣지 않는 집단이 형성될 수 있어, " +
+        "항생제 오남용이 위험한 이유와 연결된다."
+    },
+    {
+      q: "4. 실험 결과를 실제 감염 위험과 동일하게 봐도 될까?",
+      a:
+        "이번 실험은 배지, 온도, 시간 등 특정 조건에서의 ‘성장 가능성’을 관찰한 것이다. " +
+        "실제 감염 위험은 세균의 종류, 독성, 인체 접촉 방식 등에 따라 달라지므로, " +
+        "결과는 상대적인 위생 지표로 이해하는 것이 적절하다."
+    },
+    {
+      q: "5. 왜 1일 차에 보이지 않던 세균이 2일 차에 나타났을까?",
+      a:
+        "세균이 눈에 보일 정도의 콜로니를 형성하려면 시간이 필요하다. " +
+        "초기에는 개체 수가 적어 보이지 않다가, 일정 시간이 지나면서 기하급수적으로 증식해 시각적으로 확인 가능해진다."
+    },
+    {
+      q: "6. 배지 종류를 잘못 사용한 실수에서 무엇을 배울 수 있을까?",
+      a:
+        "실험 설계에서 조건 선택은 결과의 신뢰성을 좌우하는 핵심 요소이다. " +
+        "배지 오선택 사례는, 과학 탐구에서 사전 확인과 기록, 절차 점검이 얼마나 중요한지를 보여주는 실제 경험이 된다."
+    },
+    {
+      q: "7. 세균이 '더럽다'는 인식만으로 충분할까?",
+      a:
+        "세균에는 병원성 미생물뿐 아니라 인체와 환경에 이로운 균도 포함된다. " +
+        "이번 실험은 '위생 관리의 필요성'과 동시에 '세균 다양성'을 인식하게 해주며, 균형 잡힌 시각이 필요함을 시사한다."
+    },
+    {
+      q: "8. 같은 장소라도 시간에 따라 결과가 달라질 수 있을까?",
+      a:
+        "청소 직후인지, 쉬는 시간 직후인지, 날씨와 습도는 어떤지에 따라 결과가 달라질 수 있다. " +
+        "이는 반복 측정과 시간 변수의 중요성을 보여주며, 단일 결과보다 패턴 해석이 중요하다는 점을 알려준다."
+    },
+    {
+      q: "9. 이번 실험을 발전시킨다면 어떤 방향이 가능할까?",
+      a:
+        "장소 수와 반복 측정을 늘리고, 정량적인 콜로니 수 기록과 함께 디지털 도구를 활용해 시각화할 수 있다. " +
+        "또한 단순 수치 비교에서 나아가, 생활 습관 개선 캠페인이나 학교 위생 지침 제안으로 연결하는 것도 의미 있는 확장이다."
+    }
+  ];
+
+  // -------- 화면 전환 함수 --------
+
+  function show(screenId) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    const target = document.getElementById(screenId);
+    if (target) target.classList.add("active");
+  }
+
+  // -------- 초기 버튼 세팅 --------
+
+  document.getElementById("startBtn").addEventListener("click", () => {
+    show("screen-menu");
+  });
+
+  document.getElementById("goExperiment").addEventListener("click", () => {
+    show("screen-experiment");
+  });
+
+  document.getElementById("goExplore").addEventListener("click", () => {
+    show("screen-explore");
+  });
+
+  // 홈 버튼
+  document.querySelectorAll("[data-home]").forEach(btn => {
+    btn.addEventListener("click", () => show("screen-home"));
+  });
+
+  // 이전 버튼 (특정 화면으로)
+  document.querySelectorAll("[data-back-to]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-back-to");
+      show(target);
+    });
+  });
+
+  // -------- 장소 버튼 / 내용 렌더링 --------
+
+  const locBtnWrap = document.getElementById("locationButtons");
+  const locDetail = document.getElementById("locationDetail");
+
+  locations.forEach((loc, idx) => {
+    const b = document.createElement("button");
+    b.className = "list-btn";
+    b.textContent = loc.name;
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#locationButtons .list-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      locDetail.innerHTML = `<strong>${loc.name}</strong><br>${loc.text}`;
+    });
+    if (idx === 0) { // 첫 번째 기본 선택
+      b.classList.add("active");
+      locDetail.innerHTML = `<strong>${loc.name}</strong><br>${loc.text}`;
+    }
+    locBtnWrap.appendChild(b);
+  });
+
+  // -------- Q&A 버튼 / 내용 렌더링 --------
+
+  const qBtnWrap = document.getElementById("questionButtons");
+  const qDetail = document.getElementById("questionDetail");
+
+  questions.forEach((item, idx) => {
+    const b = document.createElement("button");
+    b.className = "list-btn";
+    b.textContent = item.q;
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#questionButtons .list-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      qDetail.innerHTML = `<strong>${item.q}</strong><br>${item.a}`;
+    });
+    if (idx === 0) {
+      b.classList.add("active");
+      qDetail.innerHTML = `<strong>${item.q}</strong><br>${item.a}`;
+    }
+    qBtnWrap.appendChild(b);
+  });
+
+  // -------- 간단 AI 위험도 계산 (rule-based) --------
+
+  document.getElementById("aiCalcBtn").addEventListener("click", () => {
+    const place = document.getElementById("aiPlace").value;
+    const people = document.getElementById("aiPeople").value;
+    const touch = document.getElementById("aiTouch").value;
+    const clean = document.getElementById("aiClean").value;
+
+    let score = 0;
+
+    // 장소 가중치
+    if (place === "화장실") score += 3;
+    else if (place === "복도/출입문" || place === "공용기기") score += 2;
+    else score += 1;
+
+    // 이용 인원
+    if (people === "high") score += 3;
+    else if (people === "mid") score += 2;
+    else score += 1;
+
+    // 접촉 빈도
+    if (touch === "high") score += 3;
+    else if (touch === "mid") score += 2;
+    else score += 1;
+
+    // 청소 빈도 (반대로 적용)
+    if (clean === "low") score += 3;
+    else if (clean === "mid") score += 2;
+    else score += 1;
+
+    let level, msg;
+    if (score <= 6) {
+      level = "낮음";
+      msg = "상대적으로 세균 오염 가능성이 낮은 환경으로 추정됩니다.";
+    } else if (score <= 9) {
+      level = "중간";
+      msg = "세균 오염 가능성이 중간 수준으로, 기본적인 손 위생과 정기적 관리가 필요합니다.";
+    } else {
+      level = "높음";
+      msg = "세균 오염 가능성이 높은 환경으로 추정됩니다. 집중적인 청소와 손 위생 관리가 요구됩니다.";
+    }
+
+    document.getElementById("aiResult").textContent =
+      `예측 위험도: ${level} · (${msg})`;
+  });
+</script>
+</body>
+</html>
